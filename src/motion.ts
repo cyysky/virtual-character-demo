@@ -27,9 +27,10 @@ const both: MotionProfile["gestures"] = {
 
 export const PROFILES: Record<string, MotionProfile> = {
   "ivory-elf-3d": {
-    limits: { upperArm: 5, lowerArm: 14, hand: 14, shoulder: 9, spine: 9, chest: 12, neck: 14, head: 18 },
+    // Her cuffs rest on the skirt, and their hidden side was never scanned: it shows as a smear once they lift off.
+    limits: { upperArm: 1.6, lowerArm: 4.5, hand: 7, shoulder: 2, spine: 9, chest: 12, neck: 14, head: 18 },
     scale: { upperArm: 0.7, lowerArm: 1, hand: 0.6, shoulder: 1 },
-    gestures: both,
+    gestures: { ...both, small_bow: [{ clip: "bow", gain: 0.45 }] },
   },
   // Her right hand rests on her hip and is joined to the dress there, so the left arm does the talking.
   "sleeve-qipao-b-3d": {

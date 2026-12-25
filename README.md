@@ -50,7 +50,7 @@ npm start                      # http://localhost:3220
 HOSTS=0.0.0.0 npm start        # also for other devices on your network
 ```
 
-Arm movement is smaller than in the original project, because large lifts show parts of the sleeve the 3D scan never captured (`PROFILES` in `src/motion.ts`).
+Elowen's arms stay close to her dress, because the hidden side of her cuffs was never captured and shows once they lift (`PROFILES` in `src/motion.ts`). Lin Yue moves her left arm more freely.
 
 Nothing needs installing to run it. Plain HTTP is enough, because the page uses no microphone. On GitHub Pages it runs as it is: Settings, Pages, deploy from the `main` branch. To host it elsewhere, copy `index.html`, `avatar.js` and `assets/` to any web server. Opening the file by double-click does not work, because browsers block loading the assets that way.
 

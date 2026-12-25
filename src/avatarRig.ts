@@ -115,6 +115,80 @@ function floatTexture(w: number, h: number) {
   return t;
 }
 
+/**
+ * The rebuilt skin is a grid of flat splats that all face forward, so on the sides of the jaw it
+ * opens like a blind and shows what is behind. Tilt and stretch each one along the slope of the
+ * surface. Seen from the front that covers exactly the same area as before.
+ */
+function layOnSurface(h: RigHeader, pos: Float32Array, scl: Float32Array, quat: Float32Array, patch: Float32Array) {
+  const { base, count } = h.patch, cell = 0.5 * h.mm, sum = new Map<number, [number, number]>();
+  const key = (x: number, y: number) => Math.round(x / cell) * 65536 + Math.round(y / cell);
+  const skin: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const kind = patch[i * 12 + 8], o = (base + i) * 3;
+    if (kind !== 0 && kind !== 4) continue;
+    skin.push(base + i);
+    const k = key(pos[o], pos[o + 1]), c = sum.get(k);
+    if (c) { c[0] += pos[o + 2]; c[1]++; } else sum.set(k, [pos[o + 2], 1]);
+  }
+  const z = (x: number, y: number) => { const c = sum.get(key(x, y)); return c ? c[0] / c[1] : NaN; };
+  const slope = (x: number, y: number, dx: number, dy: number) => {
+    let t = 0, n = 0;
+    for (const s of [2, 3]) {
+      const a = z(x + dx * s * cell, y + dy * s * cell), b = z(x - dx * s * cell, y - dy * s * cell), m = z(x, y);
+      const g = isNaN(a) ? (m - b) / (s * cell) : isNaN(b) ? (a - m) / (s * cell) : (a - b) / (2 * s * cell);
+      if (!isNaN(g)) { t += g; n++; }
+    }
+    return n ? t / n : 0;
+  };
+  const M = new THREE.Matrix4(), q = new THREE.Quaternion(), u = new THREE.Vector3(), v = new THREE.Vector3(), w = new THREE.Vector3();
+  for (const i of skin) {
+    const o = i * 3, gx = slope(pos[o], pos[o + 1], 1, 0), gy = slope(pos[o], pos[o + 1], 0, 1), g = Math.hypot(gx, gy);
+    if (g < 0.05) continue;
+    const s = Math.min(g, 4); // beyond that it is a jump to something behind, not skin
+    u.set(gx / g, gy / g, s).normalize(); v.set(-gy / g, gx / g, 0); w.crossVectors(u, v);
+    q.setFromRotationMatrix(M.makeBasis(u, v, w));
+    if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+    scl[o] += 0.5 * Math.log(1 + s * s);
+    quat[o] = q.x; quat[o + 1] = q.y; quat[o + 2] = q.z;
+  }
+}
+
+/**
+ * While she talks, the captured skin around the mouth gives way to the rebuilt lips. From the side one
+ * could see past the edge of the rebuilt part into the hollow scan. So captured splats that lie wholly
+ * outside its inner area stay visible all the time.
+ */
+function keepOuterSkin(h: RigHeader, pos: Float32Array, scl: Float32Array, quat: Float32Array, patch: Float32Array, face: Uint16Array) {
+  const { base, count } = h.patch, mm = h.mm, bins = new Map<number, [number, number]>();
+  let x0 = Infinity, x1 = -Infinity;
+  for (let i = 0; i < count; i++) {
+    if (patch[i * 12 + 8] !== 4) continue; // the lips themselves, evenly above and below the line where they meet
+    const o = (base + i) * 3, b = Math.round(pos[o] / mm), c = bins.get(b);
+    x0 = Math.min(x0, pos[o]); x1 = Math.max(x1, pos[o]);
+    if (c) { c[0] += pos[o + 1]; c[1]++; } else bins.set(b, [pos[o + 1], 1]);
+  }
+  const cx = (x0 + x1) / 2, hw = (x1 - x0) / 2;
+  const seam = (x: number) => { const c = bins.get(Math.round(Math.min(x1 - mm, Math.max(x0 + mm, x)) / mm)); return c ? c[0] / c[1] : h.mouth[1]; };
+  // 0 at the middle of the mouth, 1 at the edge of the rebuilt area; same shape as in tools/face_patch.py.
+  const rho = (x: number, y: number) => {
+    const d = y - seam(x);
+    return Math.sqrt((Math.abs(x - cx) / (hw + 14 * mm)) ** 2.6 + (Math.abs(d) / ((d > 0 ? 14.5 : 24.5) * mm)) ** 2.6);
+  };
+  const q = new THREE.Quaternion(), a = new THREE.Vector3();
+  for (let i = 0; i < base; i++) {
+    if (face[i * 4 + 3] !== 3 + 4) continue; // mouth region, shown at rest
+    const o = i * 3, x = quat[o], y = quat[o + 1], z = quat[o + 2];
+    q.set(x, y, z, Math.sqrt(Math.max(0, 1 - x * x - y * y - z * z)));
+    let near = rho(pos[o], pos[o + 1]);
+    for (let k = 0; k < 3; k++) {
+      a.set(+(k === 0), +(k === 1), +(k === 2)).applyQuaternion(q).multiplyScalar(2 * Math.exp(scl[o + k]));
+      near = Math.min(near, rho(pos[o] + a.x, pos[o + 1] + a.y), rho(pos[o] - a.x, pos[o + 1] - a.y));
+    }
+    if (near > 0.5) face[i * 4 + 3] = 0;
+  }
+}
+
 /** A splat character: skeleton pose + GNM face expression in, deformed splats out. */
 export class AvatarRig {
   readonly group = new THREE.Group();
@@ -169,6 +243,10 @@ export class AvatarRig {
     this.exprData = rig.i16("gnmExpr");
 
     const pos = rig.f32("position"), scl = rig.f32("logScale"), quat = rig.f32("quat"), rgba = rig.u8("rgba");
+    const patchData = rig.f32("patch");
+    const faceIndex = rig.u16("faceIndex").slice();
+    keepOuterSkin(h, pos, scl, quat, patchData, faceIndex);
+    layOnSurface(h, pos, scl, quat, patchData);
     const enc = new ExtSplats({ maxSplats: n });
     enc.ensureSplats(n);
     const c = new THREE.Vector3(), s = new THREE.Vector3(), q = new THREE.Quaternion(), col = new THREE.Color();
@@ -185,11 +263,11 @@ export class AvatarRig {
     const splats = new ExtSplats({ extArrays: enc.extArrays, numSplats: n });
 
     const tSkinI = intTexture(rig.u8("skinIndex"), n), tSkinW = intTexture(rig.u8("skinWeight"), n);
-    const tFaceI = intTexture(rig.u16("faceIndex"), n), tFaceW = intTexture(rig.u8("faceWeight"), n);
+    const tFaceI = intTexture(faceIndex, n), tFaceW = intTexture(rig.u8("faceWeight"), n);
     this.vtxTex = floatTexture(VTX_W, Math.ceil(h.gnmVertices / VTX_W));
     this.boneTex = floatTexture(4, h.bones.length);
     const patch = floatTexture(PATCH_W * 3, Math.ceil(h.patch.count / PATCH_W));
-    (patch.image.data as Float32Array).set(rig.f32("patch"));
+    (patch.image.data as Float32Array).set(patchData);
     this.gapTex = floatTexture(h.patch.columns, 1);
     this.infoU.set(h.patch.base, h.patch.columns, h.mm, 0);
     this.textures.push(tSkinI, tSkinW, tFaceI, tFaceW, this.vtxTex, this.boneTex, patch, this.gapTex);

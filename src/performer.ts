@@ -31,7 +31,6 @@ export class Performer {
   private nextBlink = 1.5;
   private blinkT = -1;
   private again = false;
-  private blinkDepth = 1;
   private blinkSkew = 0;
   private readonly lips: Shape = {};
   private gaze = new THREE.Vector2();
@@ -180,17 +179,16 @@ export class Performer {
       if (lim) clampAngle(rig.pose[i], lim);
     }
 
-    // --- Blink: quick to close, slower to open, now and then only half ---
+    // --- Blink: quick to close, slower to open ---
     if (this.blinkT < 0 && t > this.nextBlink && this.front > 0.5) {
       this.blinkT = 0;
-      this.blinkDepth = this.rnd() < 0.14 ? 0.45 + this.rnd() * 0.2 : 1;
       this.blinkSkew = (this.rnd() - 0.5) * 0.016;
     }
     let bl = 0, br = 0;
     if (this.blinkT >= 0) {
       this.blinkT += dt;
-      bl = blinkCurve(this.blinkT + this.blinkSkew) * this.blinkDepth;
-      br = blinkCurve(this.blinkT - this.blinkSkew) * this.blinkDepth;
+      bl = blinkCurve(this.blinkT + this.blinkSkew);
+      br = blinkCurve(this.blinkT - this.blinkSkew);
       if (this.blinkT > BLINK.total + 0.02) {
         this.blinkT = -1;
         this.again = !this.again && this.rnd() < 0.12;
