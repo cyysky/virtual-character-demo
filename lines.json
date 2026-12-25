@@ -1,0 +1,284 @@
+{
+  "characters": [
+    {
+      "id": "ivory-elf-3d",
+      "name": "Elowen",
+      "nameZh": "艾露恩",
+      "look": "Ivory elf",
+      "voice": {
+        "en": "af_heart",
+        "zh": "zf_xiaoxiao"
+      }
+    },
+    {
+      "id": "sleeve-qipao-b-3d",
+      "name": "Lin Yue",
+      "nameZh": "林月",
+      "look": "Jade qipao",
+      "voice": {
+        "en": "af_bella",
+        "zh": "zf_xiaoyi"
+      }
+    }
+  ],
+  "lines": [
+    {
+      "id": "hello",
+      "label": "Hello",
+      "lang": "en",
+      "say": [
+        "Hi there, it's lovely to meet you!",
+        "I'm {name}, and I've been hoping someone would say hello.",
+        "Tap a button, and let's talk."
+      ],
+      "act": {
+        "emotion": "happy",
+        "intensity": 0.8,
+        "head": "tilt_right",
+        "gaze": "user",
+        "gestures": [
+          {
+            "name": "wave",
+            "sentence": 0,
+            "energy": 0.8
+          },
+          {
+            "name": "hand_chest",
+            "sentence": 1,
+            "energy": 0.6
+          },
+          {
+            "name": "offer",
+            "sentence": 2,
+            "energy": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "about",
+      "label": "About you",
+      "lang": "en",
+      "say": [
+        "I'm a virtual character, living right here in your browser.",
+        "You can turn me around, come closer, or see me from head to toe.",
+        "My voice is recorded, but my smile is just for you."
+      ],
+      "act": {
+        "emotion": "proud",
+        "intensity": 0.6,
+        "head": "still",
+        "gaze": "user",
+        "gestures": [
+          {
+            "name": "hand_chest",
+            "sentence": 0,
+            "energy": 0.6
+          },
+          {
+            "name": "open_palm",
+            "sentence": 1,
+            "energy": 0.6
+          },
+          {
+            "name": "small_bow",
+            "sentence": 2,
+            "energy": 0.4
+          }
+        ]
+      }
+    },
+    {
+      "id": "joke",
+      "label": "Tell me a joke",
+      "lang": "en",
+      "say": [
+        "Okay, are you ready for this one?",
+        "Why did the scarecrow win a prize?",
+        "Because he was outstanding in his field!"
+      ],
+      "act": {
+        "emotion": "amused",
+        "intensity": 0.9,
+        "head": "tilt_left",
+        "gaze": "user",
+        "gestures": [
+          {
+            "name": "think",
+            "sentence": 0,
+            "energy": 0.6
+          },
+          {
+            "name": "open_palm",
+            "sentence": 1,
+            "energy": 0.6
+          },
+          {
+            "name": "beat",
+            "sentence": 2,
+            "energy": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "fact",
+      "label": "Fun fact",
+      "lang": "en",
+      "say": [
+        "Here is something I find amazing.",
+        "An octopus has three hearts, and its blood is blue.",
+        "And I sometimes struggle with just one feeling at a time!"
+      ],
+      "act": {
+        "emotion": "curious",
+        "intensity": 0.8,
+        "head": "tilt_right",
+        "gaze": "up",
+        "gestures": [
+          {
+            "name": "think",
+            "sentence": 0,
+            "energy": 0.7
+          },
+          {
+            "name": "count",
+            "sentence": 1,
+            "energy": 0.7
+          },
+          {
+            "name": "hand_chest",
+            "sentence": 2,
+            "energy": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "motivate",
+      "label": "Cheer me up",
+      "lang": "en",
+      "say": [
+        "Hey, you are doing better than you think.",
+        "Take a deep breath, and let your shoulders drop.",
+        "One small step today is still a step forward."
+      ],
+      "act": {
+        "emotion": "tender",
+        "intensity": 0.8,
+        "head": "nod",
+        "gaze": "user",
+        "gestures": [
+          {
+            "name": "hand_chest",
+            "sentence": 0,
+            "energy": 0.6
+          },
+          {
+            "name": "open_palm",
+            "sentence": 1,
+            "energy": 0.5
+          },
+          {
+            "name": "offer",
+            "sentence": 2,
+            "energy": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "surprise",
+      "label": "Surprise!",
+      "lang": "en",
+      "say": [
+        "Oh! You startled me!",
+        "I was day-dreaming about flying over the ocean.",
+        "Do that again, and I might just take you with me."
+      ],
+      "act": {
+        "emotion": "surprised",
+        "intensity": 1,
+        "head": "shake",
+        "gaze": "user",
+        "gestures": [
+          {
+            "name": "beat",
+            "sentence": 0,
+            "energy": 0.9
+          },
+          {
+            "name": "open_palm",
+            "sentence": 1,
+            "energy": 0.6
+          },
+          {
+            "name": "offer",
+            "sentence": 2,
+            "energy": 0.6
+          }
+        ]
+      }
+    },
+    {
+      "id": "goodbye",
+      "label": "Goodbye",
+      "lang": "en",
+      "say": [
+        "Thank you for spending time with me.",
+        "Take care, and come back soon!"
+      ],
+      "act": {
+        "emotion": "happy",
+        "intensity": 0.7,
+        "head": "tilt_right",
+        "gaze": "user",
+        "gestures": [
+          {
+            "name": "small_bow",
+            "sentence": 0,
+            "energy": 0.7
+          },
+          {
+            "name": "wave",
+            "sentence": 1,
+            "energy": 0.8
+          }
+        ]
+      }
+    },
+    {
+      "id": "hello-zh",
+      "label": "中文问候",
+      "lang": "zh",
+      "say": [
+        "你好，很高兴见到你！",
+        "我是{nameZh}，是一个虚拟角色。",
+        "希望你今天过得开心。"
+      ],
+      "act": {
+        "emotion": "happy",
+        "intensity": 0.8,
+        "head": "nod",
+        "gaze": "user",
+        "gestures": [
+          {
+            "name": "wave",
+            "sentence": 0,
+            "energy": 0.7
+          },
+          {
+            "name": "hand_chest",
+            "sentence": 1,
+            "energy": 0.6
+          },
+          {
+            "name": "offer",
+            "sentence": 2,
+            "energy": 0.6
+          }
+        ]
+      }
+    }
+  ]
+}

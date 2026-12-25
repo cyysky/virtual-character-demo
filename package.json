@@ -1,0 +1,18 @@
+{
+  "name": "virtual-character-static",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node serve.mjs",
+    "build": "esbuild src/main.ts --bundle --minify --format=esm --target=es2022 --legal-comments=eof --outfile=avatar.js",
+    "typecheck": "tsc --noEmit -p .",
+    "record": "python3 tools/record.py"
+  },
+  "devDependencies": {
+    "@sparkjsdev/spark": "^2.4.0",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0",
+    "typescript": "^7.1.2"
+  }
+}
