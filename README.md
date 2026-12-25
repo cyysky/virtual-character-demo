@@ -43,4 +43,4 @@ By [www.fmcv.my](https://www.fmcv.my).
 
 ## Sources and licences
 
-The code comes from virtual-character and is GPL-3.0. See [NOTICE.md](NOTICE.md) for the character models and other third-party material.
+The code is AGPL-3.0 (see [LICENSE](LICENSE)). It comes from the virtual-character project by the same owner. See [NOTICE.md](NOTICE.md) for the character models and other third-party material.
