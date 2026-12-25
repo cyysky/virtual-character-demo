@@ -39,6 +39,9 @@ export class Performer {
   private nextGaze = 0;
   private readonly viewer = new THREE.Vector2();
   private readonly toViewer = new THREE.Vector2();
+  /** 1 while the rebuilt eyes look right from the viewer's side, 0 from steep angles, where one can see behind them. */
+  private front = 1;
+  private frontTo = 1;
   private head = new THREE.Vector3(); // pitch, yaw, roll in degrees
   private body = new THREE.Vector3();
   private hair = new THREE.Vector2();
@@ -64,6 +67,8 @@ export class Performer {
   lookAt(yaw: number, pitch: number) {
     const y = ((((yaw % 360) + 540) % 360) - 180), near = 1 - THREE.MathUtils.smoothstep(Math.abs(y), 45, 80);
     this.viewer.set(THREE.MathUtils.clamp(y / 26, -0.85, 0.85) * near, THREE.MathUtils.clamp(pitch / 26, -0.7, 0.7) * near);
+    const past = (v: number, from: number, to: number) => 1 - THREE.MathUtils.smoothstep(v, from, to);
+    this.frontTo = past(Math.abs(y), 38, 50) * past(pitch, 15, 25) * past(-pitch, 18, 28);
   }
 
   setMode(m: Mode) {
@@ -142,7 +147,9 @@ export class Performer {
     this.gaze.y = ease(this.gaze.y, this.gazeTo.y, 26, dt);
     this.toViewer.x = ease(this.toViewer.x, this.viewer.x, 5, dt);
     this.toViewer.y = ease(this.toViewer.y, this.viewer.y, 5, dt);
-    rig.gaze.set(THREE.MathUtils.clamp(this.gaze.x + this.toViewer.x, -1, 1), THREE.MathUtils.clamp(this.gaze.y + this.toViewer.y, -1, 1));
+    this.front = ease(this.front, this.frontTo, 7, dt);
+    if (this.frontTo === 0 && this.front < 0.01) this.front = 0;
+    rig.gaze.set(THREE.MathUtils.clamp(this.gaze.x + this.toViewer.x, -1, 1), THREE.MathUtils.clamp(this.gaze.y + this.toViewer.y, -1, 1)).multiplyScalar(this.front);
 
     // --- Head: follows gaze, sways, nods with the voice ---
     const tilt = this.mode === "listening" ? 4 : this.mode === "speaking" && this.plan?.head === "tilt_left" ? -5 : this.mode === "speaking" && this.plan?.head === "tilt_right" ? 5 : 0;
@@ -174,7 +181,7 @@ export class Performer {
     }
 
     // --- Blink: quick to close, slower to open, now and then only half ---
-    if (this.blinkT < 0 && t > this.nextBlink) {
+    if (this.blinkT < 0 && t > this.nextBlink && this.front > 0.5) {
       this.blinkT = 0;
       this.blinkDepth = this.rnd() < 0.14 ? 0.45 + this.rnd() * 0.2 : 1;
       this.blinkSkew = (this.rnd() - 0.5) * 0.016;
@@ -191,7 +198,7 @@ export class Performer {
       }
     }
     // Lids ride with the eyeball, and a smile narrows the eyes a little.
-    const lid = 0.2 * Math.max(0, -rig.gaze.y) - 0.08 * Math.max(0, rig.gaze.y) + 0.12 * (this.face.cheek_raiser_l ?? 0);
+    const lid = this.front * (0.2 * Math.max(0, -rig.gaze.y) - 0.08 * Math.max(0, rig.gaze.y) + 0.12 * (this.face.cheek_raiser_l ?? 0));
     rig.blink.set(lid + (1 - lid) * bl, lid + (1 - lid) * br);
 
     // --- Face: mood underneath, mouth from phoneme timing on top ---

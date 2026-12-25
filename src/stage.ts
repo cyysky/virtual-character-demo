@@ -35,6 +35,7 @@ export class Stage {
   fps = 0;
   loadedFrom: "browser" | "network" | null = null;
   private timer = new THREE.Timer();
+  private readonly head = new THREE.Vector3();
   private ro: ResizeObserver;
   private frames = 0;
   private fpsAt = 0;
@@ -65,11 +66,18 @@ export class Stage {
     if (this.rig && !this.controls.moved) this.setView(this.view);
   }
 
+  /** Size on the model of the fixed screen blur, at the face. */
+  private faceBlur(rig: AvatarRig) {
+    const d = this.camera.position.distanceTo(rig.boneWorld("head", this.head));
+    const px = (2 * d * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / this.renderer.domElement.height;
+    return this.spark.preBlurAmount * px * px;
+  }
+
   private tick(t: number) {
     this.timer.update(t);
     const dt = Math.min(this.timer.getDelta(), 0.1);
     this.onFrame?.(dt, t / 1000);
-    this.rig?.update();
+    if (this.rig) { this.rig.blur = this.faceBlur(this.rig); this.rig.update(); }
     this.controls.update(dt);
     this.renderer.render(this.scene, this.camera);
     this.frames++;

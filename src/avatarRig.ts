@@ -72,6 +72,10 @@ void vcDeform(inout Gsplat g, usampler2D tSkinI, usampler2D tSkinW, usampler2D t
       if (p2.z < 0.5) g.rgba.rgb *= mix(0.5, 1.0, smoothstep(0.5, 8.0, face.z));
     }
     g.rgba.a *= smoothstep(0.0, 0.55, on);
+    // The renderer widens every splat by a fixed blur in pixels. From afar that is many times the size of
+    // these fine splats, so lids and eye white would spread over the iris. Thin them out by the same factor.
+    vec2 s2 = g.scales.xy * g.scales.xy;
+    g.rgba.a = 1.0 - pow(1.0 - min(g.rgba.a, 0.9995), sqrt(s2.x * s2.y / ((s2.x + live.w) * (s2.y + live.w))));
   }
   uvec4 si = texelFetch(tSkinI, c, 0);
   vec4 sw = vec4(texelFetch(tSkinW, c, 0)) / 255.0;
@@ -138,6 +142,8 @@ export class AvatarRig {
   private readonly faceU = new THREE.Vector4();
   private readonly infoU = new THREE.Vector4();
   private readonly liveU = new THREE.Vector4();
+  /** Variance of the renderer's blur at the face, in model units. Set by the stage. */
+  blur = 0;
   /** Checks only: 1 forces the rebuilt eyes and mouth even at rest. */
   forceLive = 0;
   private readonly gapTex: THREE.DataTexture;
@@ -260,7 +266,7 @@ export class AvatarRig {
     let lips = 0;
     for (let i = 0; i < e.length; i++) if (this.mouthExpr[i]) lips = Math.max(lips, Math.abs(e[i]));
     this.liveU.set(Math.max(look, ss(Math.abs(this.blink.x), 0.015, 0.1), this.forceLive), Math.max(look, ss(Math.abs(this.blink.y), 0.015, 0.1), this.forceLive),
-      Math.max(ss(lips, 0.06, 0.18), ss(this.gapMax, 0.03, 0.2), this.forceLive), 0);
+      Math.max(ss(lips, 0.06, 0.18), ss(this.gapMax, 0.03, 0.2), this.forceLive), this.blur);
 
     // --- Skeleton (rest pose has identity rotations) ---
     const bt = this.boneTex.image.data as Float32Array;
