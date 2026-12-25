@@ -1,6 +1,6 @@
 """Records every line in lines.json with both voices: python3 tools/record.py
 
-Needs ffmpeg, and the speech service of the virtual-character project on this machine.
+Needs ffmpeg, and the speech service of the virtual-character project (TTS_URL).
 Only recording needs it. The finished page does not.
 """
 import base64, json, os, subprocess, urllib.request
